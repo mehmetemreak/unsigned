@@ -52,7 +52,7 @@ It is one HTML file with no build step. Download the repository and open `index.
 
 To change what it says, edit the `SAY` list in the script. Every `{a|b|c}` is a turning point. Make sure the sentence still works whichever way it goes.
 
-The graphics card draws the letters and lines through WebGL 2, so it stays smooth and sharp on a large screen. The sound comes from the Web Audio API. The only thing it loads from elsewhere is the Newsreader font. If your device is set to reduce motion, it skips the animation and shows you the finished piece.
+The graphics card draws the letters and lines through WebGL 2, so it stays smooth and sharp on a large screen. The sound comes from the Web Audio API. The only thing it loads from elsewhere is the Newsreader font. If your device is set to reduce motion, the start screen stays still and offers a button that skips to the finished piece.
 
 ## Credits
 
