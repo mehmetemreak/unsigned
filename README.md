@@ -40,7 +40,8 @@ There are 63 turning points, which makes 278,803,926,052,582,229,674,945,413,120
 ## Things to try
 
 - **Leave it alone.** Watch where chance takes it.
-- **Touch a pale word early.** Everything after it is rolled again.
+- **Rest your cursor on a pale word.** The voice waits while you decide.
+- **Touch one early.** Everything after it is rolled again.
 - **Look at the end.** The words you chose are in red.
 - **Click the final picture** to go back in and read it up close.
 - **Press "what just happened?"** for the short explanation.
@@ -51,7 +52,7 @@ It is one HTML file with no build step. Download the repository and open `index.
 
 To change what it says, edit the `SAY` list in the script. Every `{a|b|c}` is a turning point. Make sure the sentence still works whichever way it goes.
 
-It draws on a canvas and makes its sound with the Web Audio API. The only thing it loads from elsewhere is the Newsreader font. If your device is set to reduce motion, it skips the animation and shows you the finished piece.
+The graphics card draws the letters and lines through WebGL 2, so it stays smooth and sharp on a large screen. The sound comes from the Web Audio API. The only thing it loads from elsewhere is the Newsreader font. If your device is set to reduce motion, it skips the animation and shows you the finished piece.
 
 ## Credits
 

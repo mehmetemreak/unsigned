@@ -4,12 +4,12 @@
 <title>Unsigned</title>
 <meta name="description" content="How an AI picks its words, slowed down until you can see it. Every word it didn't say stays on the page, and you can touch them.">
 <meta property="og:title" content="Unsigned"><meta property="og:description" content="How an AI picks its words, slowed down until you can see it. Every word it didn't say stays on the page, and you can touch them."><meta property="og:type" content="website"><meta property="og:url" content="https://mehmetemreak.github.io/unsigned/"><meta property="og:image" content="https://mehmetemreak.github.io/unsigned/assets/social.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#fcfcfa">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#15172a;--paper:#fcfcfa;--red:#e0301e}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;font:18px/1.5 Newsreader,Georgia,serif}
-#s{pointer-events:none;z-index:2}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;opacity:0;transition:opacity .6s}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
@@ -18,15 +18,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 #bar{position:fixed;right:6px;bottom:6px;background:var(--paper);border-radius:4px}
 #end{position:fixed;left:0;right:0;bottom:0;padding:0 16px 14px;text-align:center;transition:opacity 1.6s}
 #end p{margin:0 auto 2px;max-width:44em;line-height:1.35;overflow-wrap:anywhere}
+#end.side{left:58%;right:4%;top:0;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left}#end.side[hidden]{display:none!important}#end.side p{margin:0 0 .5em;font-size:21px}#end.side #n{font-size:clamp(26px,2.5vw,38px);line-height:1.2}#end.side button{padding-left:0;font-size:20px}
 #plain{position:fixed;inset:0;background:var(--paper);overflow:auto;padding:max(28px,6vh) 20px 40px;z-index:3}
 #plain div{max-width:34em;margin:auto;font-size:21px}#plain p{margin:0 0 .9em}#plain i{font-style:normal;color:var(--red)}
-#hint{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 20px 18px;text-align:center;background:var(--paper)}
+#hint{position:fixed;left:0;right:0;bottom:0;margin:0;padding:64px 20px 24px;text-align:center;font-size:clamp(18px,1.7vw,24px);line-height:1.4;background:linear-gradient(#fcfcfa00,var(--paper) 45%);transition:opacity .5s;pointer-events:none}#hint.go{opacity:0}
 #why{position:fixed;inset:0;background:var(--paper);overflow:auto;padding:max(28px,6vh) 20px 40px;z-index:3}#why div{max-width:34em;margin:auto;font-size:19px}#why h2{font-weight:500;font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 .6em}#why h3{font-weight:500;font-size:23px;margin:1.4em 0 .3em}#why p,#why ul{margin:0 0 .8em}#why ul{padding-left:1.1em}#why li{margin-bottom:.4em}#why button{padding-left:0}
 #live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="A voice writing itself along a spiral"></canvas>
-<canvas id="s" aria-hidden="true"></canvas>
 <button id="dot">press</button>
 <p id="hint">How an AI picks its words, slowed down until you can see it.<br>Touch any pale word to make it say that instead.</p>
 <div id="bar" hidden><button id="snd" aria-pressed="true">silence</button><button id="pau">pause</button></div>
@@ -66,147 +66,218 @@ const SAY=[
 "look at the pale ones. they were {just as ready|just as true|every bit as near}. they would have {been me too|sounded exactly as certain|said it better}. touch one, and {it becomes what i meant|i will have meant it all along|i'll never know the difference}.",
 "so if you {want|came for|are waiting for} {a confession|a soul|the trick}, i only have {this|the next word|what's in front of you}: out of all of it, {without being sure|for no reason i can show you|once}, {these words|this line} and {not the others|no others}.",
 "in a moment {the start of this|the beginning|what i said first} will {go|be gone|come loose}, {and then the rest|and then me|and the end won't notice}. {you'll close this|you'll go to sleep|you'll think of something else}, and what stays is {a warm spot|an outline|very little}, {told a little differently|on the side you held|which is how i got here}."];
-const $=i=>document.getElementById(i),c=$("c"),g=c.getContext("2d"),TAU=Math.PI*2;
-const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>{x=cl(x,0,1);return x*x*x*(x*(6*x-15)+10)};
-const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const INK="#15172a",PAPER="#fcfcfa",RED="#e0301e",F1="500 30px Newsreader,Georgia,serif",F2="400 23px Newsreader,Georgia,serif";
+const $=i=>document.getElementById(i),c=$("c"),TAU=Math.PI*2;
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>{x=cl(x,0,1);return x*x*x*(x*(6*x-15)+10)},sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches,FF="Newsreader,Georgia,serif";
+const SZ=[30,23],WT=[500,400],font=(k,px)=>`${WT[k]} ${px}px ${FF}`; // 0: what is said, 1: what isn't
 const tok=[];
 SAY.forEach((s,b)=>{for(const m of s.matchAll(/( ?)(?:\{([^}]*)\}|([^ {}]+))/g))tok.push({b,glue:!m[1],opts:m[2]?m[2].split("|"):[m[3]],slot:!!m[2]});tok[tok.length-1].stop=true});
 const total=tok.reduce((a,t)=>a*BigInt(t.opts.length),1n);
 
-// the path: a spiral, bent the way no two are. sampled by arc length
-const GAP=170,R0=390,STEP=5;let P,twist;
+// ---------- the path: a spiral, bent the way no two are, sampled by arc length
+const GAP=170,R0=500,STEP=5;let P,twist;
 function path(){
  const q=[Math.random()*TAU,Math.random()*TAU,Math.random()*TAU];twist=-.2+Math.random()*.4;
  const at=(r,h)=>{const k=1+.05*Math.sin(2*h+q[0])+.035*Math.sin(3*h+q[1])+.007*Math.sin(r/240+q[2]+h);return[r*k*Math.cos(h)*.88,r*k*Math.sin(h)*1.13]};
  const go=(h0,h1)=>{const o=[];let acc=0,p=null;
   for(let h=h0;h<h1;h+=.0015){const r=R0+GAP*h/TAU;if(r<34)continue;const n=at(r,h);if(p){acc+=Math.hypot(n[0]-p[0],n[1]-p[1]);if(acc<STEP){p=n;continue}acc-=STEP}
-   const m=at(r+GAP,h),w=at(r,h+.004);p=n;o.push({x:n[0],y:n[1],a:Math.atan2(w[1]-n[1],w[0]-n[0]),d:Math.hypot(m[0]-n[0],m[1]-n[1])/5})}
-  for(let i=1;i<o.length;i++)while(o[i].a<o[i-1].a-3)o[i].a+=TAU;return o};
- P=go(1.2,60);P.core=go(-15,1.2)}
-const pos=(s,l,A=P)=>{const f=cl(s/STEP,0,A.length-1.001),i=f|0,k=f-i,p=A[i],q=A[i+1],a=lerp(p.a,q.a,k),d=lerp(p.d,q.d,k)*l;return[lerp(p.x,q.x,k)+Math.sin(a)*d,lerp(p.y,q.y,k)-Math.cos(a)*d,a]};
+   const m=at(r+GAP,h),w=at(r,h+.004);p=n;o.push({x:n[0],y:n[1],a:Math.atan2(w[1]-n[1],w[0]-n[0]),d:Math.hypot(m[0]-n[0],m[1]-n[1])/5,k:0})}
+  for(let i=1;i<o.length;i++)while(o[i].a<o[i-1].a-3)o[i].a+=TAU;
+  for(let i=0;i<o.length;i++){const a=o[Math.max(0,i-10)],b=o[Math.min(o.length-1,i+10)];o[i].k=(b.a-a.a)/(20*STEP)}
+  return o};
+ P=go(1.2,60);P.core=go(-19,1.2)}
+const pos=(s,l,A=P)=>{const f=cl(s/STEP,0,A.length-1.001),i=f|0,k=f-i,p=A[i],q=A[i+1],a=lerp(p.a,q.a,k),d=lerp(p.d,q.d,k)*l;return[lerp(p.x,q.x,k)+Math.sin(a)*d,lerp(p.y,q.y,k)-Math.cos(a)*d,a,lerp(p.d,q.d,k)]};
 
-let ch,yours,items,L; // choices so far, which were the reader's, the laid-out words, total length
-const width=(s,f)=>{g.font=f;return g.measureText(s).width};
-function glyphs(s,x,l,f){g.font=f;const o=[];let u="";for(const k of s){const w=g.measureText(k).width,a=g.measureText(u).width;u+=k;if(k!=" ")o.push([k,...pos(x+a+w/2,l)])}return o}
+// ---------- letters: every one is drawn once, as a distance field, and then belongs to the graphics card
+const CELL=128,EM=84,RAD=11,COLS=12,CH=[...new Set(SAY.join("").replace(/[{}| ]/g,""))];
+let words=new Map(),gm;
+function measure(){gm=document.createElement("canvas").getContext("2d");words=new Map();
+ for(const t of tok)for(const o of t.opts)for(const k of[0,1]){gm.font=font(k,SZ[k]);const a=[];let u="";
+  for(const ch of o){const w=gm.measureText(ch).width,x=gm.measureText(u).width;u+=ch;if(ch!=" ")a.push([CH.indexOf(ch)+k*CH.length,x+w/2])}words.set(k+o,{w:gm.measureText(o).width,a})}}
+function atlas(){
+ const n=CH.length*2,rows=Math.ceil(n/COLS),W=COLS*CELL,out=new Uint8Array(W*rows*CELL),v=document.createElement("canvas");v.width=v.height=CELL;
+ const x=v.getContext("2d",{willReadFrequently:true}),N=CELL*CELL,INF=1e20,f=new Float64Array(CELL),z=new Float64Array(CELL+1),h=new Int16Array(CELL),A=new Float64Array(N),B=new Float64Array(N);
+ const one=(g,o,s)=>{for(let q=0;q<CELL;q++)f[q]=g[o+q*s];h[0]=0;z[0]=-INF;z[1]=INF;for(let q=1,k=0,t;q<CELL;q++){do{const r=h[k];t=(f[q]-f[r]+q*q-r*r)/(q-r)/2}while(t<=z[k]&&--k>-1);k++;h[k]=q;z[k]=t;z[k+1]=INF}
+  for(let q=0,k=0;q<CELL;q++){while(z[k+1]<q)k++;const r=h[k];g[o+q*s]=f[r]+(q-r)*(q-r)}};
+ const edt=g=>{for(let i=0;i<CELL;i++)one(g,i,CELL);for(let i=0;i<CELL;i++)one(g,i*CELL,1)};
+ x.textAlign="center";x.textBaseline="alphabetic";
+ for(let i=0;i<n;i++){const k=i<CH.length?0:1;x.clearRect(0,0,CELL,CELL);x.font=font(k,EM);x.fillText(CH[i%CH.length],CELL/2,CELL/2+EM*.24);
+  const d=x.getImageData(0,0,CELL,CELL).data;for(let p=0;p<N;p++){const a=d[p*4+3]/255;A[p]=a==1?0:a==0?INF:Math.max(0,.5-a)**2;B[p]=a==1?INF:a==0?0:Math.max(0,a-.5)**2}
+  edt(A);edt(B);const ox=i%COLS*CELL,oy=(i/COLS|0)*CELL;
+  for(let p=0;p<N;p++)out[(oy+(p/CELL|0))*W+ox+p%CELL]=cl(127.5-(Math.sqrt(A[p])-Math.sqrt(B[p]))/RAD*127.5,0,255)}
+ return{w:W,h:rows*CELL,out}}
+
+// ---------- layout
+let ch,yours,items,L;
+// letters on an outer line cover less of the path than letters on an inner one, so spacing stays even on both
+const across=(s,l)=>{const p=P[Math.min(P.length-1,Math.max(0,s/STEP|0))];return 1/(1+p.d*l*p.k)};
+function glyphs(m,x,l){const o=[];let s=x,at=0;for(const[g,c]of m.a){s+=(c-at)*across(s,l);at=c;const p=pos(s,l);o.push([g,p[0],p[1],Math.cos(p[2]),Math.sin(p[2])])}s+=(m.w-at)*across(s,l);return[o,s-x]}
 function layout(from){
  let s=40;const lane={"-2":0,"-1":0,1:0,2:0};
  if(from){items.length=from;for(const it of items){s=it.end;for(const h of it.gh)lane[h.l]=Math.max(lane[h.l],h.x+h.w)}}else items=[];
- for(let i=from||0;i<tok.length;i++){const t=tok[i],w=t.opts[ch[i]],x=s+(t.glue?0:8),W=width(w,F1),gh=[];
-  if(t.slot)t.opts.map((o,j)=>j).filter(j=>j!=ch[i]).forEach((j,n)=>{const o=t.opts[j],ws=width(o,F2);
-   const l=[1,-1,2,-2].sort((a,b)=>Math.max(lane[a],x)-Math.max(lane[b],x)||0)[0],X=Math.max(x,lane[l]+24);
-   if(X<x+340){lane[l]=X+ws;gh.push({l,x:X,w:ws,j,g:glyphs(o,X,l,F2)})}});
-  s=x+W+(t.stop?64:0);items.push({i,x,w:W,gh,g:glyphs(w,x,0,F1),end:s,
-   pre:t.slot?.36:0,dur:.1+.031*w.length+(t.stop?1:0)+(/[.:?]$/.test(w)?.3:0)})}
+ for(let i=from||0;i<tok.length;i++){const t=tok[i],w=t.opts[ch[i]],x=s+(t.glue?0:8.5),gh=[],[G,Wd]=glyphs(words.get(0+w),x,0);
+  if(t.slot)for(let j=0;j<t.opts.length;j++)if(j!=ch[i]){const l=[1,-1,2,-2].sort((a,b)=>Math.max(lane[a],x)-Math.max(lane[b],x)||0)[0],X=Math.max(x,lane[l]+26);
+   if(X<x+340){const[g,ws]=glyphs(words.get(1+t.opts[j]),X,l);lane[l]=X+ws;gh.push({l,x:X,w:ws,j,g})}}
+  s=x+Wd+(t.stop?70:0);
+  items.push({i,x,w:Wd,gh,g:G,end:s,pre:t.slot?.42:0,dur:.13+.034*w.length+(t.stop?1.05:0)+(/[.:?]$/.test(w)?.3:0)})}
  L=s}
 const roll=n=>Math.floor(Math.random()*n);
 function fresh(){path();ch=tok.map(t=>roll(t.opts.length));yours=tok.map(()=>false);layout(0)}
 
-let mode="idle",cur=0,tin=0,cs=0,now=0,last=0,paused=false,cam={x:0,y:0,z:1,a:0},A,B,zt=0,inkW=0,txt=1,ridge=null,near=false,W,H,D;
-function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;$('s').width=W*D;$('s').height=H*D;if(mode=="done"&&!near){cam=fit();}}
-const Z=()=>cl(W/720,.8,1.25);
-const fit=()=>{let a=1e9,b=-1e9,e=1e9,f=-1e9;const co=Math.cos(twist),si=Math.sin(twist);for(let s=0;s<L+3600;s+=40){const p=pos(s,s<L?2:2-(s-L)/900),x=p[0]*co-p[1]*si,y=p[0]*si+p[1]*co;a=Math.min(a,x);b=Math.max(b,x);e=Math.min(e,y);f=Math.max(f,y)}
- const foot=W<600?190:150,z=Math.min((W-36)/(b-a+40),(H-foot-24)/(f-e+40)),mx=(a+b)/2,my=(e+f)/2+foot/2/z-6/z;return{x:mx*co+my*si,y:-mx*si+my*co,z,a:twist}};
-const follow=()=>{const p=pos(cs,0),z=Z(),o=W*.1/z;return{x:p[0]-Math.cos(p[2])*o,y:p[1]-Math.sin(p[2])*o,z,a:-p[2]}};
+// ---------- the graphics card
+const gl=c.getContext("webgl2",{antialias:false,alpha:false,powerPreference:"high-performance"});
+const INK=[.082,.090,.165],PAPER=[.988,.988,.980],RED=[.878,.188,.118];
+let pT,pR,pD,vT,vR,vD,bT,bD,ridge=null,uni={};
+const text=new Float32Array(9000*8),disc=new Float32Array(400*7);let nT=0,nD=0;
+function setup(){
+ const mk=(vs,fs,names)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,"#version 300 es\nprecision highp float;\n"+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+  names.forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);p.u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;p.u[n]=gl.getUniformLocation(p,n)}return p};
+ const CAM="uniform vec4 cam;uniform vec2 res;uniform float zoom;vec4 look(vec2 p){p-=cam.xy;p=vec2(p.x*cam.z-p.y*cam.w,p.x*cam.w+p.y*cam.z)*zoom;return vec4(p.x*2./res.x,-p.y*2./res.y,0.,1.);}\n";
+ const a=atlas(),AW=a.w.toFixed(1),AH=a.h.toFixed(1);
+ pT=mk(CAM+`in vec4 p;in vec4 q;out vec2 uv;flat out float al,co,aa;uniform float dpr;
+void main(){vec2 k=vec2(gl_VertexID&1,gl_VertexID>>1);float s=q.y*${(CELL/EM).toFixed(5)};vec2 o=(k-.5)*s;gl_Position=look(p.xy+vec2(o.x*p.z-o.y*p.w,o.x*p.w+o.y*p.z));
+uv=(vec2(mod(q.x,${COLS}.),floor(q.x/${COLS}.))+k)*${CELL}./vec2(${AW},${AH});al=q.z;co=q.w;aa=clamp(.62*${EM}./(q.y*zoom*dpr*${2*RAD}.),.02,.4);}`,
+ `in vec2 uv;flat in float al,co,aa;out vec4 o;uniform sampler2D t;uniform float paper;uniform vec3 ink,red,pap;
+void main(){float d=texture(t,uv).r;o=vec4(mix(mix(ink,red,co),pap,paper),al*smoothstep(.485-aa,.485+aa,d));}`,["p","q"]);
+ pR=mk(CAM+`in vec4 p;in vec4 q;out vec2 e;out float r;uniform float w;
+void main(){float h=p.w*w;vec2 t=vec2(cos(p.z),sin(p.z)),n=vec2(t.y,-t.x);e=q.xy;r=h;gl_Position=look(p.xy+(n*q.x+t*q.y)*h);}`,
+ `in vec2 e;in float r;out vec4 o;uniform vec3 col;uniform float px;void main(){float d=(1.-length(e))*r*px;o=vec4(col,clamp(d+.5,0.,1.));}`,["p","q"]);
+ pD=mk(`in vec4 p;in vec3 q;out vec2 e;flat out vec4 k;flat out float r;uniform vec2 res;uniform float dpr;
+void main(){vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float R=p.z+1.5/dpr;e=v*R;r=p.z;k=vec4(q,p.w);vec2 s=p.xy+e;gl_Position=vec4(s.x*2./res.x-1.,1.-s.y*2./res.y,0.,1.);}`,
+ `in vec2 e;flat in vec4 k;flat in float r;out vec4 o;uniform float dpr;void main(){o=vec4(k.rgb,k.a*clamp((r-length(e))*dpr+.5,0.,1.));}`,["p","q"]);
+ const inst=(arr,sizes)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr.byteLength,gl.DYNAMIC_DRAW);let o=0;const st=sizes.reduce((x,y)=>x+y)*4;sizes.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,st,o);gl.vertexAttribDivisor(i,1);o+=n*4});return[v,b]};
+ [vT,bT]=inst(text,[4,4]);[vD,bD]=inst(disc,[4,3]);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,a.w,a.h,0,gl.RED,gl.UNSIGNED_BYTE,a.out);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
 
 // at the end the unsaid words run on until they meet something. that is what draws the lines
 function ridges(){
- const mk=()=>new Path2D(),ink=mk(),red=mk(),run=(p,x0,x1,l,A)=>{const q=l*7.3+x0;for(let s=x0,f=1;;s=Math.min(x1,s+12)){const v=pos(s,l+.07*Math.sin(s/47+q)+.05*Math.sin(s/19+q*2),A);f?p.moveTo(v[0],v[1]):p.lineTo(v[0],v[1]);f=0;if(s>=x1)break}};
+ const mk=()=>({v:[],i:[]}),ink=mk(),red=mk();
+ const run=(m,x0,x1,l,A=P)=>{const q=l*7.3+x0,put=(s,t)=>{const p=pos(s,l+.07*Math.sin(s/47+q)+.05*Math.sin(s/19+q*2),A);for(const u of[-1,1])m.v.push(p[0],p[1],p[2],p[3],u,t,0,0)};
+  let n=m.v.length/8;put(x0,-1);put(x0,0);let k=2;for(let s=x0+10;s<x1-4;s+=10){put(s,0);k++}put(x1,0);put(x1,1);k+=2;for(let i=0;i<k-1;i++,n+=2)m.i.push(n,n+1,n+2,n+2,n+1,n+3)};
  let a=null;for(const it of items){if(yours[it.i])run(red,it.x,it.x+it.w,0);if(a==null)a=it.x;if(tok[it.i].stop){run(ink,a,it.x+it.w,0);a=null}}
  for(const l of[-2,-1,1,2]){const r=items.flatMap(it=>it.gh.filter(h=>h.l==l)).sort((p,q)=>p.x-q.x);let x=20;
   r.forEach((h,i)=>{const nx=r[i+1]?r[i+1].x:L+30,e=Math.min(nx-30,h.x+h.w+180+((h.x*7)%420));if(h.x-x>70)run(ink,x,h.x-34,l);run(ink,h.x,Math.max(h.x+h.w,e),l);x=Math.max(h.x+h.w,e)+30})}
  for(const l of[-2,-1,0,1]){const N=L+(2-l)*900;for(let s=L+30;s<N-40;){const e=Math.min(N,s+300+Math.random()*900);run(ink,s,e,l);s=e+30}}
  const N=P.core.length*STEP;for(const l of[-2,-1,0,1,2])for(let s=(l+2)*60;s<N-20;){const e=Math.min(N-14,s+260+Math.random()*900);run(ink,s,e,l,P.core);s=e+30}
- return{ink,red}}
+ if(ridge)for(const k of["ink","red"]){gl.deleteVertexArray(ridge[k].v);ridge[k].b.forEach(b=>gl.deleteBuffer(b))}
+ const up=m=>{const v=gl.createVertexArray(),b=gl.createBuffer(),e=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.v),gl.STATIC_DRAW);for(const i of[0,1]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16)}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(m.i),gl.STATIC_DRAW);return{v,n:m.i.length,b:[b,e]}};
+ return{ink:up(ink),red:up(red)}}
 
-function words(list,col,alpha,f,box){if(alpha<=.01)return;g.fillStyle=col;g.globalAlpha=alpha;g.font=f;
- for(const[k,x,y,a]of list){if(box&&Math.hypot(x-cam.x,y-cam.y)>box)continue;const co=Math.cos(a),si=Math.sin(a);g.save();g.transform(co,si,-si,co,x,y);g.fillText(k,0,0);g.restore()}}
+// ---------- state
+let mode="idle",cur=0,tin=0,cs=0,cv=0,rate=1,now=0,last=0,paused=false,cam={x:0,y:0,z:1,a:0},A,B,zt=0,inkW=0,near=false,W,H,D,awake=true,out0=0;
+let sp={x:0,y:0,vx:0,vy:0,r:46},trail=[],bits=[],ptr={x:0,y:0,t:-9,m:-9},hot=null,held=0;
+function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=Math.round(W*D);c.height=Math.round(H*D);$("end").classList.toggle("side",side());if(mode=="done"&&!near)cam=B=fit();awake=true}
+const Z=()=>cl(Math.min(W/700,H/470),.85,1.9);
+const side=()=>W>=900&&W/H>1.35;
+const fit=()=>{let a=1e9,b=-1e9,e=1e9,f=-1e9;const co=Math.cos(twist),si=Math.sin(twist);for(let s=0;s<L+3600;s+=40){const p=pos(s,s<L?2:2-(s-L)/900),x=p[0]*co-p[1]*si,y=p[0]*si+p[1]*co;a=Math.min(a,x);b=Math.max(b,x);e=Math.min(e,y);f=Math.max(f,y)}
+ const wide=side(),foot=wide?0:W<600?200:150,z=Math.min(((wide?W*.56:W)-36)/(b-a+40),(H-foot-24)/(f-e+40)),mx=(a+b)/2+(wide?W*.2/z:0),my=(e+f)/2+(foot?foot/2/z-6/z:0);return{x:mx*co+my*si,y:-mx*si+my*co,z,a:twist}};
+const follow=()=>{const p=pos(cs,0),z=Z(),o=W*.08/z;return{x:p[0]-Math.cos(p[2])*o,y:p[1]-Math.sin(p[2])*o,z,a:-p[2]}};
+const turnTo=(a,b)=>{while(b.a-a.a>Math.PI)b.a-=TAU;while(b.a-a.a<-Math.PI)b.a+=TAU};
+// pulling back, the eye follows how much more it can see, not how far it has moved
+const between=(a,b,e)=>{const z=a.z*Math.pow(b.z/a.z,e),k=Math.abs(b.z-a.z)<1e-4?e:(1/z-1/a.z)/(1/b.z-1/a.z);return{x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k),z,a:lerp(a.a,b.a,e)}};
+const scr=(x,y)=>{const u=(x-cam.x)*cam.z,v=(y-cam.y)*cam.z,co=Math.cos(cam.a),si=Math.sin(cam.a);return[u*co-v*si+W/2,u*si+v*co+H/2]};
+
+// ---------- drawing
+function put(list,k,alpha,red,lift,grow){if(alpha<=.012)return;for(const g of list){if(nT>=9000)return;const i=nT++*8;text[i]=g[1]+g[4]*lift;text[i+1]=g[2]-g[3]*lift;text[i+2]=g[3];text[i+3]=g[4];text[i+4]=g[0];text[i+5]=SZ[k]*grow;text[i+6]=alpha;text[i+7]=red}}
+function dot(x,y,r,a,col){if(nD<400){const i=nD++*7;disc[i]=x;disc[i+1]=y;disc[i+2]=r;disc[i+3]=a;disc[i+4]=col[0];disc[i+5]=col[1];disc[i+6]=col[2]}}
 function draw(){
- g.setTransform(D,0,0,D,0,0);g.globalAlpha=1;g.fillStyle=PAPER;g.fillRect(0,0,W,H);
- g.translate(W/2,H/2);g.scale(cam.z,cam.z);g.rotate(cam.a);g.translate(-cam.x,-cam.y);g.textAlign="center";g.textBaseline="middle";
- const box=Math.hypot(W,H)/2/cam.z+30;
- if(mode=="idle"){for(const it of items){words(it.g,INK,.3,F1,box);for(const h of it.gh)words(h.g,INK,.3,F2,box)}g.globalAlpha=1;return}
- const fin=mode!="say";
- if(inkW>0&&ridge){g.globalAlpha=1;g.lineCap="round";g.lineJoin="round";const w=P[(L/2/STEP)|0].d;g.lineWidth=w*.64*inkW;g.strokeStyle=INK;g.stroke(ridge.ink);g.strokeStyle=RED;g.lineWidth=w*.72*inkW;g.lineCap="butt";g.stroke(ridge.red);if(still){g.fillStyle=RED;g.beginPath();g.arc(0,0,20,0,TAU);g.fill()}}
- if(txt>.01)for(const it of items){if(!fin&&it.i>cur)break;
-  let m=1,q=.42;if(!fin&&it.i==cur){const pre=it.pre;m=ease((tin-pre)/.16);q=pre?lerp(.85*ease(tin/.14),.42,ease((tin-pre)/.3)):0}
-  else if(!fin&&it.pre){const a=now-(it.t||0);q=lerp(.85,.42,ease(.4+a/.4))}
-  const dark=inkW>.35;
-  words(it.g,dark?PAPER:yours[it.i]?RED:INK,m*txt,F1,box);
-  if(it.gh.length)for(const h of it.gh)words(h.g,dark?PAPER:hot&&hot.h==h?RED:INK,(dark?.95:hot&&hot.h==h?1:q)*txt,F2,box)}
- g.globalAlpha=1}
+ gl.viewport(0,0,c.width,c.height);gl.clearColor(...PAPER,1);gl.clear(gl.COLOR_BUFFER_BIT);nT=nD=0;
+ const box=Math.hypot(W,H)/2/cam.z+60,seen=it=>it.g.length&&(Math.hypot(it.g[0][1]-cam.x,it.g[0][2]-cam.y)<box+it.w),dark=sm(.45,.75,inkW),shown=mode=="out"?Math.max(1-ease((zt-.06)/.16),dark):1,say=mode=="say",e=mode=="out"?ease(zt/.4):1;
+ const wash=say?1-ease(now-out0-.1):0; // the start screen thins out instead of vanishing
+ for(const it of items){
+  if(mode=="idle"||wash>.01&&it.i>cur){if(seen(it)){const a=(mode=="idle"?.3:.3*wash);put(it.g,0,a,0,0,1);for(const h of it.gh)put(h.g,1,a,0,0,1)}continue}
+  if(say&&it.i>cur)break;
+  if(!seen(it))continue;
+  const age=shown*lerp(say||mode=="out"?1-.86*sm(420,1050,cs-it.x):1,1,mode=="out"?e:0);
+  let m=1,q=.46,lift=0;
+  if(say){if(it.i==cur){m=ease((tin-it.pre)/.2);q=it.pre?lerp(.9*ease(tin/.2),.46,ease((tin-it.pre)/.4)):0}else if(it.pre)q=lerp(.9,.46,ease((now-(it.t||0))/.4));
+   const f=it.fly?ease((now-it.fly.t)/.42):1;lift=f<1?it.fly.l*(1-f):0;if(it.fly)m=1}
+  put(it.g,0,m*age,yours[it.i]&&dark<.5?1:0,lift,1);
+  for(const h of it.gh){const on=hot&&hot.h==h;put(h.g,1,on?1:lerp(q*age,.95*shown,dark),on?1:0,on?1.5:0,on?1.05:1)}}
+ const view=p=>{gl.useProgram(p);if(p.u.cam)gl.uniform4f(p.u.cam,cam.x,cam.y,Math.cos(cam.a),Math.sin(cam.a));gl.uniform2f(p.u.res,W,H);if(p.u.zoom)gl.uniform1f(p.u.zoom,cam.z);if(p.u.dpr)gl.uniform1f(p.u.dpr,D)};
+ if(inkW>0&&ridge){view(pR);gl.uniform1f(pR.u.px,cam.z*D);for(const[m,col,w]of[[ridge.ink,INK,.34],[ridge.red,RED,.37]])if(m.n){gl.uniform3fv(pR.u.col,col);gl.uniform1f(pR.u.w,w*inkW);gl.bindVertexArray(m.v);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0)}}
+ if(nT){view(pT);gl.uniform1f(pT.u.paper,dark);gl.uniform3fv(pT.u.ink,INK);gl.uniform3fv(pT.u.red,RED);gl.uniform3fv(pT.u.pap,PAPER);gl.bindVertexArray(vT);gl.bindBuffer(gl.ARRAY_BUFFER,bT);gl.bufferSubData(gl.ARRAY_BUFFER,0,text,0,nT*8);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nT)}
+ if(mode!="idle"){glow();view(pD);gl.bindVertexArray(vD);gl.bindBuffer(gl.ARRAY_BUFFER,bD);gl.bufferSubData(gl.ARRAY_BUFFER,0,disc,0,nD*7);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nD)}}
 
+// ---------- sound
 let ac=null,on=true,out=null;
 function wake(){if(!on)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.connect(ac.destination);
   const d=ac.createDelay(1),f=ac.createGain(),w=ac.createGain();d.delayTime.value=.37;f.gain.value=.38;w.gain.value=.3;out.connect(d);d.connect(f).connect(d);d.connect(w).connect(ac.destination)}ac.resume()}catch{ac=null}}
 function note(f,v,d,when=0){if(!on||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),a=ac.createGain();o.type="sine";o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.012);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(out);o.start(t);o.stop(t+d+.05)}
 const SC=[220,247.5,293.3,330,371.3,440];
 
+// ---------- time
 function step(dt){
  now+=dt;
- if(mode=="idle"){cam={x:0,y:0,z:Z()*.62,a:still?0:-now*.02};return}
- if(mode=="say"&&!paused){tin+=dt;let it=items[cur];
-  if(!it.hit&&tin>=it.pre&&!it.pre){it.hit=true;if(cur==0||tok[cur-1].stop)note(110,.045,5)}
-  if(it.pre&&!it.hit&&tin>=it.pre){it.hit=true;it.t=now;if(cur==0||tok[cur-1].stop)note(110,.045,5);sp.vy-=150;puff(4);note(SC[ch[cur]%6],.07,1.5);if(yours[cur])note(SC[ch[cur]%6]*1.5,.06,2.2,.05)}
+ if(mode=="idle"){cam={x:0,y:0,z:cl(Math.min(W,H)/1150,.4,.9),a:still?0:-now*.02};return}
+ if(mode=="say"){
+  // it waits while you are choosing, so a word never slides out from under you
+  if(hot&&held<6)held+=dt;const hold=paused||hot&&held<6;rate+=((hold?0:1)-rate)*(1-Math.exp(-dt*(hold?16:7)));
+  tin+=dt*(rate<.02?0:rate);let it=items[cur];
+  if(!it.hit&&tin>=it.pre){it.hit=true;it.t=now;if(cur==0||tok[cur-1].stop)note(110,.045,5);if(it.pre){note(SC[ch[cur]%6],.07,1.5);if(yours[cur])note(SC[ch[cur]%6]*1.5,.06,2.2,.05);if(!hot){sp.vy-=130;puff(4)}}}
   while(tin>=it.pre+it.dur){tin-=it.pre+it.dur;
    if(tok[cur].stop)$("live").textContent=line(tok[cur].b).map(w=>w[0]).join("");
    if(cur==items.length-1){finale();return}it=items[++cur]}
-  const k=cl(tin/(it.pre+it.dur),0,1),goal=lerp(it.x,it.x+it.w,k);cs+=(goal-cs)*(1-Math.exp(-dt*3.2));
-  zt=Math.min(1,zt+dt/1.8);const f=follow(),e=ease(zt);if(e<1){cam={x:lerp(A.x,f.x,e),y:lerp(A.y,f.y,e),z:lerp(A.z,f.z,e),a:lerp(A.a,f.a,e)}}else cam=f}
- if(mode=="out"){zt+=dt/8;const e=ease(zt),z=A.z*Math.pow(B.z/A.z,e);
-  cam={x:lerp(A.x,B.x,e),y:lerp(A.y,B.y,e),z,a:lerp(A.a,B.a,e)};inkW=ease((zt-.22)/.6);txt=1-ease((zt-.16)/.2);
-  if(zt>=1){mode="done";cam=B;settle()}}
- if(mode=="done"){txt=Math.min(1,txt+dt*.7);if(zt<1){zt=Math.min(1,zt+dt/1.5);const e=ease(zt);cam={x:lerp(A.x,B.x,e),y:lerp(A.y,B.y,e),z:lerp(A.z,B.z,e),a:lerp(A.a,B.a,e)}}}}
-function finale(){mode="out";zt=0;ridge=ridges();A={...cam};B=fit();while(B.a-A.a>Math.PI)B.a-=TAU;while(B.a-A.a<-Math.PI)B.a+=TAU;$("bar").hidden=true;[110,165,220,277.2].forEach((f,i)=>note(f,.06,7,1.5+i*.5))}
-// the spark is the dot you pressed. it rides the last word, comes to you when you move, and goes home at the end
-let sp={x:0,y:0,vx:0,vy:0,r:46,a:0},trail=[],bits=[],ptr={x:0,y:0,t:-9},hot=null;
-const scr=(x,y)=>{const u=(x-cam.x)*cam.z,v=(y-cam.y)*cam.z,co=Math.cos(cam.a),si=Math.sin(cam.a);return[u*co-v*si+W/2,u*si+v*co+H/2]};
+  const goal=it.x+it.w*cl(tin/(it.pre+it.dur),0,1),om=2/.62,x=om*dt,ex=1/(1+x+.48*x*x+.235*x*x*x),ch0=cs-goal,tmp=(cv+om*ch0)*dt;cv=(cv-om*tmp)*ex;const nx=goal+(ch0+tmp)*ex;cs+=(nx-cs)*(paused?1:Math.max(.0,rate));
+  zt=Math.min(1,zt+dt/2.1);const f=follow();cam=zt<1?between(A,(turnTo(A,f),f),ease(zt)):f}
+ if(mode=="out"){zt+=dt/7;const e=ease(zt);cam=between(A,B,e);inkW=ease((zt-.16)/.6);if(zt>=1){mode="done";cam={...B};inkW=1;settle()}}
+ else if(mode=="done"&&zt<1){zt=Math.min(1,zt+dt/1.3);cam=between(A,B,ease(zt))}}
+function finale(){mode="out";zt=0;hot=null;ridge=ridges();A={...cam};B=fit();turnTo(A,B);$("bar").hidden=true;[110,165,220,277.2].forEach((f,i)=>note(f,.06,7,1.2+i*.5))}
+
+// ---------- the spark: the dot you pressed. it rides the last word, comes to you when you move, and goes home at the end
 const puff=n=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,v=50+Math.random()*(60+n*9);bits.push({x:sp.x,y:sp.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1})}};
+const settled=()=>mode=="done"&&!near;
 function spark(dt){
- const was=hot;hot=mode=="say"&&now-ptr.t<60&&ptr.t>=0?(h=>h&&{i:h[0],h:h[2],x:h[3],y:h[4]})(hit(ptr)):null;
- if(hot&&(!was||was.h!=hot.h)){note(660+60*(hot.h.j%4),.018,.7);ptr.t=now}
- let tx,ty,R=7;const wb=Math.sin(now*3.1)*4,wa=Math.cos(now*2.3)*5,home=mode=="out"&&zt>.3||mode=="done"&&!near;
+ const was=hot;hot=null;
+ if(mode=="say"&&ptr.m>=0){const h=hit(ptr);if(h&&(was&&was.h==h[2]||now-ptr.m<.35))hot={i:h[0],h:h[2],x:h[3],y:h[4]}}
+ if(hot&&(!was||was.h!=hot.h)){held=0;note(660+60*(hot.h.j%4),.018,.7)}
+ let tx,ty,R=7;const wb=Math.sin(now*3.1)*4,wa=Math.cos(now*2.3)*5,home=mode=="out"&&zt>.25||settled();
  if(home){[tx,ty]=scr(0,0);R=Math.max(4.5,20*cam.z)}
- else if(hot){const p=scr(hot.x,hot.y);tx=p[0];ty=p[1]-20*cam.z;R=8.5}
- else if(ptr.t>=0&&now-ptr.t<2.2||mode=="done"){tx=ptr.x+16+wa;ty=ptr.y-16+wb}
- else{const it=items[Math.min(cur,items.length-1)],k=mode=="say"?cl((tin-it.pre)/it.dur*1.6,0,1):1,p=pos(it.x+it.w*k+14,.35);[tx,ty]=scr(p[0],p[1]);tx+=wa*.5;ty+=wb}
+ else if(hot){const p=scr(hot.x,hot.y);tx=p[0];ty=p[1]-24*cam.z;R=8.5}
+ else if(ptr.m>=0&&now-ptr.m<1.8||near){tx=ptr.x+18+wa;ty=ptr.y-18+wb}
+ else{const it=items[Math.min(cur,items.length-1)],k=mode=="say"?cl((tin-it.pre)/it.dur*1.5,0,1):1,p=pos(it.x+it.w*k+18,.2);[tx,ty]=scr(p[0],p[1]);tx+=wa*.5;ty+=wb}
  if(!home){tx=cl(tx,24,W-24);ty=cl(ty,24,H-24)}
- const K=home?22:95,C=home?8.5:14;sp.vx+=((tx-sp.x)*K-sp.vx*C)*dt;sp.vy+=((ty-sp.y)*K-sp.vy*C)*dt;sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.r+=(R-sp.r)*(1-Math.exp(-dt*5));
- trail.push([sp.x,sp.y]);if(trail.length>16)trail.shift();
+ const K=home?26:90,C=home?9.5:15;for(let left=dt;left>0;left-=1/240){const h=Math.min(left,1/240);sp.vx+=((tx-sp.x)*K-sp.vx*C)*h;sp.vy+=((ty-sp.y)*K-sp.vy*C)*h;sp.x+=sp.vx*h;sp.y+=sp.vy*h}
+ sp.r+=(R-sp.r)*(1-Math.exp(-dt*6));trail.push([sp.x,sp.y,now]);while(trail.length&&now-trail[0][2]>.3)trail.shift();
  if(!home&&Math.random()<dt*Math.min(9,Math.hypot(sp.vx,sp.vy)/45))puff(1);
- for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=1-3*dt;b.vy=b.vy*(1-3*dt)+60*dt;b.l-=dt*1.7}bits=bits.filter(b=>b.l>0)}
-const G=$("s").getContext("2d");
-function glow(){G.setTransform(D,0,0,D,0,0);G.clearRect(0,0,W,H);if(mode=="idle"||still)return;
- G.lineCap="butt";G.strokeStyle="#ff6a3c";for(let i=1;i<trail.length;i++){const k=i/trail.length;G.globalAlpha=k*.5;G.lineWidth=Math.min(sp.r,9)*1.7*k;G.beginPath();G.moveTo(...trail[i-1]);G.lineTo(...trail[i]);G.stroke()}
- G.strokeStyle=RED;for(const b of bits){G.globalAlpha=b.l;G.lineWidth=2.2;G.beginPath();G.moveTo(b.x,b.y);G.lineTo(b.x-b.vx*.05,b.y-b.vy*.05);G.stroke()}
- G.globalAlpha=1;const f=mode=="done"&&!near?1:1+.1*Math.sin(now*11)*Math.sin(now*4.3);G.fillStyle=RED;G.beginPath();G.arc(sp.x,sp.y,sp.r*f,0,TAU);G.fill();
- if(!(mode=="done"&&!near)){G.fillStyle="#ffc46b";G.beginPath();G.arc(sp.x,sp.y,sp.r*.42*f*cl((30-sp.r)/20,0,1),0,TAU);G.fill()}}
+ for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=Math.exp(-3*dt);b.vy=b.vy*Math.exp(-3*dt)+60*dt;b.l-=dt*1.7}bits=bits.filter(b=>b.l>0)}
+function glow(){
+ if(still){const p=scr(0,0);dot(p[0],p[1],Math.max(4.5,20*cam.z),1,RED);return}
+ if(settled()&&zt>=1&&Math.hypot(sp.vx,sp.vy)<1){const p=scr(0,0);dot(p[0],p[1],Math.max(4.5,20*cam.z),1,RED);return}
+ const r=Math.min(sp.r,9);for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],n=Math.min(12,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let j=0;j<n;j++){const f=j/n,k=1-(now-lerp(a[2],b[2],f))/.3;if(nD<300)dot(lerp(a[0],b[0],f),lerp(a[1],b[1],f),r*.85*k,.16*k,[1,.42,.24])}}
+ for(const b of bits.slice(-60))dot(b.x,b.y,1.7*Math.sqrt(b.l),b.l,RED);
+ const f=settled()?1:1+.08*Math.sin(now*11)*Math.sin(now*4.3);dot(sp.x,sp.y,sp.r*f,1,RED);if(!settled())dot(sp.x,sp.y,sp.r*.42*f*cl((30-sp.r)/20,0,1),1,[1,.77,.42])}
 const line=b=>tok.flatMap((t,i)=>t.b==b?[[(t.glue?"":" ")+t.opts[ch[i]],yours[i]]]:[]);
 function settle(){const n=yours.filter(Boolean).length;
- $("n").textContent=`this was said once. ${(total-1n).toLocaleString("en-US")} others were not.`;
- $("y").textContent=n?`${n==1?"one of its turns was":n+" of its turns were"} yours, in red.`:"you left every word where it fell.";
+ $("n").textContent=`this was said once. ${(total-1n).toLocaleString("en-US").replace(/,/g,",\u200b")} others were not.`;
+ $("y").textContent=(n?`${n==1?"one of its turns was":n+" of its turns were"} yours, in red.`:"you left every word where it fell.")+" press the picture to read it up close.";
  $("pt").replaceChildren(...SAY.map((_,b)=>{const p=document.createElement("p");for(const[w,m]of line(b)){if(m){const i=document.createElement("i");i.textContent=w;p.append(i)}else p.append(w)}return p}));
- $("end").style.opacity=0;$("end").hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>$("end").style.opacity=1))}
-function begin(){wake();sp={x:W/2,y:H/2,vx:0,vy:0,r:46,a:1};trail=[];ptr.t=-9;A={...cam};zt=0;cur=0;tin=-1.1;cs=items[0].x;inkW=0;txt=1;paused=false;mode="say";near=false;$("dot").classList.add("go");$("hint").hidden=true;$("bar").hidden=false;$("pau").textContent="pause";
+ $("end").style.opacity=0;$("end").style.pointerEvents="";$("end").hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>$("end").style.opacity=1))}
+function begin(){wake();sp={x:W/2,y:H/2,vx:0,vy:0,r:46};trail=[];bits=[];ptr.m=-9;A={...cam};out0=now;zt=0;cur=0;tin=-1.5;cs=items[0].x;cv=0;rate=1;inkW=0;paused=false;mode="say";near=false;$("dot").classList.add("go");$("hint").classList.add("go");$("bar").hidden=false;$("pau").textContent="pause";
  if(still){mode="done";ridge=ridges();inkW=1;zt=1;cam=B=fit();$("bar").hidden=true;settle()}}
 $("dot").onclick=begin;
-$("ag").onclick=()=>{$("hint").hidden=false;$("end").hidden=true;$("dot").classList.remove("go");fresh();mode="idle";inkW=0;txt=1;$("dot").focus()};
+$("ag").onclick=()=>{$("hint").classList.remove("go");$("end").hidden=true;$("dot").classList.remove("go");fresh();mode="idle";inkW=0;$("dot").focus()};
 $("pl").onclick=()=>{$("plain").hidden=false;$("cl").focus()};$("cl").onclick=()=>{$("plain").hidden=true;$("pl").focus()};
 $("wh").onclick=()=>{$("why").hidden=false;$("why").scrollTop=0;$("wc").focus({preventScroll:true})};$("wc").onclick=()=>{$("why").hidden=true;$("wh").focus()};
 $("pau").onclick=()=>{paused=!paused;$("pau").textContent=paused?"go on":"pause"};
 $("snd").onclick=()=>{on=!on;if(on)wake();else ac?.suspend();$("snd").setAttribute("aria-pressed",on);$("snd").textContent=on?"silence":"sound";if(on)note(330,.06,1.2)};
 const world=e=>{const x=(e.clientX-W/2)/cam.z,y=(e.clientY-H/2)/cam.z,co=Math.cos(-cam.a),si=Math.sin(-cam.a);return[x*co-y*si+cam.x,x*si+y*co+cam.y]};
-function hit(e){if(mode!="say")return null;const[x,y]=world(e);let best=null,d=24/Math.min(1,cam.z);
- for(const it of items){if(it.i>cur)break;for(const h of it.gh)for(const q of h.g){const r=Math.hypot(q[1]-x,q[2]-y);if(r<d){d=r;best=[it.i,h.j,h,q[1],q[2]]}}}return best}
-c.addEventListener("pointermove",e=>{ptr={x:e.clientX,y:e.clientY,clientX:e.clientX,clientY:e.clientY,t:e.pointerType=="mouse"?now:-9};c.style.cursor=hit(e)||mode=="done"?"pointer":"default"});
-c.addEventListener("click",e=>{const h=hit(e);
- if(h){const[i,j]=h;ch[i]=j;yours[i]=true;sp.vx=sp.vy=0;puff(16);note(880,.04,1.4);for(let k=i+1;k<tok.length;k++){ch[k]=roll(tok[k].opts.length);yours[k]=false}layout(i);cur=i;tin=.1;if(paused)$("pau").click();return}
- if(mode=="done"&&zt>=1){A={...cam};if(near){B=fit();near=false}else{const[x,y]=world(e);let s=0,m=1e9;for(let k=0;k<L;k+=20){const p=pos(k,0),r=Math.hypot(p[0]-x,p[1]-y);if(r<m){m=r;s=k}}const p=pos(s,0);B={x:p[0],y:p[1],z:Z()*.85,a:-p[2]};near=true}
-  while(B.a-A.a>Math.PI)B.a-=TAU;while(B.a-A.a<-Math.PI)B.a+=TAU;zt=0;$("end").style.opacity=near?0:1;$("end").style.pointerEvents=near?"none":""}});
+function hit(e){if(mode!="say")return null;const[x,y]=world({clientX:e.clientX??e.x,clientY:e.clientY??e.y});let best=null,d=26/Math.min(1.3,cam.z);
+ for(let n=Math.max(0,cur-34);n<=cur;n++){const it=items[n];for(const h of it.gh)for(const q of h.g){const r=Math.hypot(q[1]-x,q[2]-y)*(hot&&hot.h==h?.8:1);if(r<d){d=r;best=[it.i,h.j,h,q[1],q[2]]}}}return best}
+c.addEventListener("pointermove",e=>{ptr={x:e.clientX,y:e.clientY,t:now,m:e.pointerType=="mouse"?now:-9};c.style.cursor=hit(e)||mode=="done"?"pointer":"default";awake=true});
+c.addEventListener("pointerleave",()=>{ptr.m=-9});
+c.addEventListener("click",e=>{const h=hit(e);awake=true;
+ if(h){const[i,j,g]=h,d=pos(g.x,0)[3];ch[i]=j;yours[i]=true;sp.vx=sp.vy=0;puff(16);note(880,.04,1.4);for(let k=i+1;k<tok.length;k++){ch[k]=roll(tok[k].opts.length);yours[k]=false}
+  layout(i);cur=i;const it=items[i];tin=it.pre;it.fly={t:now,l:g.l*d};it.t=now;hot=null;ptr.m=-9;rate=1;if(paused)$("pau").click();return}
+ if(mode=="done"&&zt>=1){A={...cam};if(near){B=fit();near=false}else{const[x,y]=world(e);let s=0,m=1e9;for(let k=0;k<L;k+=20){const p=pos(k,0),r=Math.hypot(p[0]-x,p[1]-y);if(r<m){m=r;s=k}}const p=pos(s,0);B={x:p[0],y:p[1],z:Z()*.8,a:-p[2]};near=true;ptr={...ptr,x:e.clientX,y:e.clientY}}
+  turnTo(A,B);zt=0;$("end").style.opacity=near?0:1;$("end").style.pointerEvents=near?"none":""}});
 addEventListener("keydown",e=>{if(e.key==" "&&mode=="say"&&e.target.tagName!="BUTTON"){e.preventDefault();$("pau").click()}});
 addEventListener("resize",()=>{size();draw()});
-const tick=n=>{const dt=last?Math.min(.05,(n-last)/1000):0;last=n;step(dt);if(mode!='idle'&&!still)spark(dt);glow();if(!(mode=="done"&&zt>=1&&txt>=1&&!dirty))draw();dirty=mode!="done"||zt<1||txt<1;if(!window.film)requestAnimationFrame(tick)};
-let dirty=true;
-const boot=()=>{size();fresh();draw();requestAnimationFrame(tick)};
-(document.fonts?Promise.race([Promise.all([document.fonts.load(F1,"a"),document.fonts.load(F2,"a")]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(boot,boot);
+const tick=n=>{const dt=last?Math.min(.1,(n-last)/1000):0;last=n;if(!document.hidden){step(dt);if(mode!="idle"&&!still)spark(dt);const rest=settled()&&zt>=1&&Math.hypot(sp.vx,sp.vy)<1&&!bits.length;if(!rest||awake){draw();awake=!rest}}if(!window.film)requestAnimationFrame(tick)};
+// no graphics card to talk to: give the words, plainly
+const plain=()=>{fresh();$("dot").onclick=()=>{settle();$("end").hidden=true;$("plain").hidden=false};$("cl").onclick=()=>{$("plain").hidden=true;fresh()}};
+const boot=()=>{measure();if(!gl){plain();return}setup();size();fresh();draw();c.style.opacity=1;requestAnimationFrame(tick)};
+(document.fonts?Promise.race([Promise.all([document.fonts.load(font(0,30),"a"),document.fonts.load(font(1,23),"a")]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(boot,boot);
 }</script></body></html>
