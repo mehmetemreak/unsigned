@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 <canvas id="c" role="img" aria-label="A voice writing itself along a spiral"></canvas>
 <canvas id="s" aria-hidden="true"></canvas>
 <button id="dot">press</button>
-<p id="hint">How an AI picks its words, slowed down until you can see it.</p>
+<p id="hint">How an AI picks its words, slowed down until you can see it.<br>Touch any pale word to make it say that instead.</p>
 <div id="bar" hidden><button id="snd" aria-pressed="true">silence</button><button id="pau">pause</button></div>
 <div id="end" hidden><p id="n"></p><p id="y"></p><button id="wh">what just happened?</button><button id="pl">read it plain</button><button id="ag">let it say something else</button></div>
 <div id="plain" hidden><div><section id="pt"></section><button id="cl">back</button></div></div>
@@ -43,6 +43,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 <ul><li>It isn't a real model. Every sentence was written in advance, with its alternatives left in.</li>
 <li>You saw two to six options at a time. A real model weighs tens of thousands or more at every step, and they are often parts of words.</li>
 <li>Here all the options are equally likely and the dice forget what came before. In a real model the odds are very uneven, and what came before is what sets them.</li></ul>
+<h3>Does it mean it when it says "I"?</h3>
+<p>Here, no. It is a script. With a real model, the word on its own can't tell you: it learned "I" from people, who say it all the time.</p>
+<h3>The big number</h3>
+<p>There are 63 places where the text can turn, with two to six ways to go at each. Multiply them together and you get every version it could have said. You saw one.</p>
 <h3>Why it ends in that shape</h3>
 <p>A model learns from an enormous amount of writing by people, and their names fall away. What is left is a pattern with no signature on it. Whose print it is, the piece leaves to you.</p>
 <button id="wc">back</button></div></div>
