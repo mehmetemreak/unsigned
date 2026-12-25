@@ -1,3 +1,5 @@
+**English** | [Türkçe](README.tr.md)
+
 # Unsigned
 
 **How an AI picks its words, slowed down until you can see it.**
@@ -8,7 +10,7 @@
 
 Press the red dot and a voice starts talking. Every time it could have said something else, you see the words it didn't pick. Touch one, and it says that instead.
 
-It takes under two minutes and it has sound. Stay to the end.
+It takes under two minutes and it has sound. Stay to the end. There is a [Turkish version](https://mehmetemreak.github.io/unsigned/#tr) too, written for Turkish and not translated: there, some choices fall inside a word.
 
 ## What is an LLM?
 
@@ -35,7 +37,7 @@ This is a demonstration, not a real model. Nothing here is computed by an AI whi
 
 What it does get right is the shape of the thing: one piece at a time, each choice closing off the others, and a small change early on leading somewhere else.
 
-There are 63 turning points, which makes 278,803,926,052,582,229,674,945,413,120 possible versions. You will almost certainly be the only person to see yours.
+In English there are 63 turning points, which makes 278,803,926,052,582,229,674,945,413,120 possible versions. You will almost certainly be the only person to see yours.
 
 ## Things to try
 
@@ -50,7 +52,7 @@ There are 63 turning points, which makes 278,803,926,052,582,229,674,945,413,120
 
 It is one HTML file with no build step. Download the repository and open `index.html`.
 
-To change what it says, edit the `SAY` list in the script. Every `{a|b|c}` is a turning point. Make sure the sentence still works whichever way it goes.
+To change what it says, edit `TEXT` in the script, which holds both languages. Every `{a|b|c}` is a turning point. Make sure the sentence still works whichever way it goes.
 
 The graphics card draws the letters and lines through WebGL 2, so it stays smooth and sharp on a large screen. The sound comes from the Web Audio API. The only thing it loads from elsewhere is the Newsreader font. If your device is set to reduce motion, the start screen stays still and offers a button that skips to the finished piece.
 
