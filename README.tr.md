@@ -1,6 +1,6 @@
 [English](README.md) | **Türkçe**
 
-# İmzasız
+# *-mIş*
 
 **Bir yapay zekâ kelimelerini böyle seçiyor, görebileceğin kadar yavaş.**
 
@@ -21,7 +21,7 @@ LLM, **large language model (büyük dil modeli)** demek. Claude ve ChatGPT gibi
 3. Birini seçip metne ekliyor.
 4. Birinci adıma dönüyor.
 
-Bu olasılıkları, insanların yazdığı muazzam miktarda metinden öğrendi. *İmzasız* sana ikinci ve üçüncü adımı gösteriyor, yani normalde fark edilemeyecek kadar hızlı geçen kısmı.
+Bu olasılıkları, insanların yazdığı muazzam miktarda metinden öğrendi. *-mIş* sana ikinci ve üçüncü adımı gösteriyor, yani normalde fark edilemeyecek kadar hızlı geçen kısmı.
 
 ## Türkçesi çeviri değil
 
@@ -33,7 +33,7 @@ Bir de -mış var. Bu ses hiç çay bardağı tutmadı, bildiği ne varsa insanl
 
 Bu bir gösterim, gerçek bir model değil. Sen izlerken hiçbir şeyi bir yapay zekâ hesaplamıyor.
 
-| | *İmzasız*'da | Gerçek bir LLM'de |
+| | *-mIş*'ta | Gerçek bir LLM'de |
 |---|---|---|
 | **Kelimeler nereden geliyor** | Seçenekleriyle birlikte önceden yazıldı | Model her adımda hesaplıyor |
 | **Her dönüşteki seçenek** | İki ile altı arası | On binlerce ya da daha fazla ([GPT-2'de 50.257](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf), [Gemma 2B'de 256.000](https://arxiv.org/abs/2512.22682)) |
