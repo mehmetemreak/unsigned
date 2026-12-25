@@ -30,7 +30,7 @@ This is a demonstration, not a real model. Nothing here is computed by an AI whi
 | | In *Unsigned* | In a real LLM |
 |---|---|---|
 | **Where the words come from** | Written in advance, with the alternatives left in | Worked out by the model at every step |
-| **Options at each turn** | Two to six | Tens of thousands or more ([50,257 in GPT-2](https://arxiv.org/abs/2606.22430), [256,000 in Gemma 2B](https://arxiv.org/abs/2512.22682)) |
+| **Options at each turn** | Two to six | Tens of thousands or more ([50,257 in GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf), [256,000 in Gemma 2B](https://arxiv.org/abs/2512.22682)) |
 | **Size of each piece** | A word or a phrase | A [token](https://arxiv.org/abs/2301.10226), which is a word or part of one |
 | **The odds** | All equal | Very uneven |
 | **What sets the odds** | Nothing, it's a dice roll | All the text that came before |

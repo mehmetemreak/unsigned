@@ -36,7 +36,7 @@ Bu bir gösterim, gerçek bir model değil. Sen izlerken hiçbir şeyi bir yapay
 | | *İmzasız*'da | Gerçek bir LLM'de |
 |---|---|---|
 | **Kelimeler nereden geliyor** | Seçenekleriyle birlikte önceden yazıldı | Model her adımda hesaplıyor |
-| **Her dönüşteki seçenek** | İki ile altı arası | On binlerce ya da daha fazla ([GPT-2'de 50.257](https://arxiv.org/abs/2606.22430), [Gemma 2B'de 256.000](https://arxiv.org/abs/2512.22682)) |
+| **Her dönüşteki seçenek** | İki ile altı arası | On binlerce ya da daha fazla ([GPT-2'de 50.257](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf), [Gemma 2B'de 256.000](https://arxiv.org/abs/2512.22682)) |
 | **Olasılıklar** | Hepsi eşit | Hiç eşit değil |
 | **Olasılığı belirleyen** | Hiçbir şey, zar atılıyor | Önceki metnin tamamı |
 
@@ -50,4 +50,4 @@ Tek bir HTML dosyası, kurulum gerektirmiyor. Depoyu indir ve `index.html` dosya
 
 [mehmetemreak](https://github.com/mehmetemreak) tarafından, Claude ile birlikte yapıldı.
 
-Kardeş işi [The tenth line](https://github.com/mehmetemreak/the-tenth-line/blob/main/README.tr.md): o konuşmuyor, yargılıyor.
+Kardeş proje [The tenth line](https://github.com/mehmetemreak/the-tenth-line/blob/main/README.tr.md): o konuşmuyor, yargılıyor.
